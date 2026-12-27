@@ -6,9 +6,10 @@ from pathlib import Path
 
 
 def inventory(root):
+    root = root.resolve()
     return [{'path': p.relative_to(root).as_posix(), 'bytes': p.stat().st_size}
             for p in sorted((root / 'Content').rglob('*'))
-            if p.is_file() and p.suffix.lower() in {'.uasset', '.umap'}]
+            if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root) and p.suffix.lower() in {'.uasset', '.umap'}]
 
 
 def analyze(path):
@@ -17,14 +18,23 @@ def analyze(path):
 
 
 def backup(root, output):
+    root = root.resolve()
+    output = output.resolve()
     if output.exists():
         raise FileExistsError(output)
     files = [p for folder in ('Content', 'Config', 'Source', 'Plugins') for p in (root / folder).rglob('*') if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root)]
-    files += list(root.glob('*.uproject'))
-    with zipfile.ZipFile(output, 'x', zipfile.ZIP_DEFLATED) as archive:
-        for p in files:
-            if p.resolve() != output.resolve():
-                archive.write(p, p.relative_to(root))
+    files += [p for p in root.glob('*.uproject') if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root)]
+    files = sorted(set(p for p in files if p.resolve() != output))
+    # Exclusive creation prevents overwriting an existing backup.
+    with output.open('xb') as stream:
+        try:
+            with zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as archive:
+                for p in files:
+                    archive.write(p, p.relative_to(root))
+        except BaseException:
+            stream.close()
+            output.unlink(missing_ok=True)
+            raise
     return len(files)
 
 
