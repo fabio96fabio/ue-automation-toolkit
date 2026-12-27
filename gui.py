@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 def main():
     window = tk.Tk()
     window.title("UE Automation Toolkit")
-    window.geometry("760x540")
+    window.geometry("980x540")
     panel = ttk.Frame(window, padding=16)
     panel.pack(fill="both", expand=True)
     ttk.Label(panel, text="UE Automation Toolkit", font=("Segoe UI", 20)).pack(anchor="w")
@@ -24,13 +24,13 @@ def main():
     events = queue.Queue()
     buttons = []
 
-    def launch(script, *args):
+    def launch(script, *args, external=False):
         for button in buttons:
             button.configure(state="disabled")
         output.delete("1.0", "end")
         def worker():
             try:
-                with subprocess.Popen([sys.executable, str(ROOT / script), *args],
+                with subprocess.Popen(([script, *args] if external else [sys.executable, *(["--tool", script] if getattr(sys, "frozen", False) else [str(ROOT / script)]), *args]),
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                       text=True, errors="replace", shell=False) as proc:
                     for line in proc.stdout:
@@ -85,9 +85,25 @@ def main():
         if answer is not None:
             launch("cook.py", engine, project, *(["--execute"] if answer else []))
 
+    def textures():
+        folder = filedialog.askdirectory(title="Select texture directory")
+        if folder:
+            launch("textures.py", folder)
+
+    def convert():
+        blender = filedialog.askopenfilename(title="Select Blender executable")
+        if not blender:
+            return
+        source = filedialog.askopenfilename(filetypes=[("Meshes", "*.fbx *.obj")])
+        if not source:
+            return
+        target = filedialog.asksaveasfilename(defaultextension=".obj", filetypes=[("OBJ", "*.obj"), ("FBX", "*.fbx")])
+        if target:
+            launch(blender, "--background", "--factory-startup", "--python-exit-code", "1", "--python", str(ROOT / "blender_convert.py"), "--", source, target, external=True)
+
     for label, action in [("Inventory", inventory), ("Backup", backup),
                           ("Analyze log", analyze), ("Find engines", lambda: launch("discover.py")),
-                          ("Cook", cook)]:
+                          ("Cook", cook), ("Textures", textures), ("Convert mesh", convert)]:
         button = ttk.Button(controls, text=label, command=action)
         button.pack(side="left", padx=3)
         buttons.append(button)
@@ -101,4 +117,12 @@ def main():
     window.mainloop()
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2 and sys.argv[1] == "--tool":
+        import runpy
+        import ue_toolkit, cook, discover, textures
+        modules = {"ue_toolkit.py": "ue_toolkit", "cook.py": "cook", "discover.py": "discover", "textures.py": "textures"}
+        module = modules[sys.argv[2]]
+        sys.argv = sys.argv[2:]
+        runpy.run_module(module, run_name="__main__")
+    else:
+        main()
