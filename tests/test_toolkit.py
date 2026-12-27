@@ -2,7 +2,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from ue_toolkit import inventory, analyze, backup
+from ue_toolkit import inventory, analyze, backup, verify_backup
 
 class ToolkitTests(unittest.TestCase):
     def test_project(self):
@@ -43,3 +43,11 @@ class ToolkitTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 backup(root, out)
             self.assertEqual(out.read_bytes(), b'original')
+
+    def test_verify_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'Game.uproject').write_text('{}')
+            out = root / 'backup.zip'
+            backup(root, out)
+            self.assertEqual(verify_backup(out), {'valid': True, 'files': 1, 'first_corrupt_file': None})
