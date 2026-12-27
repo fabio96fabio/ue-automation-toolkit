@@ -39,3 +39,6 @@ Run from a terminal with Blender installed:
 blender --background --factory-startup --python-exit-code 1 --python blender_convert.py -- input.fbx output.obj
 ```
 Use a new output path and a separate Blender process. FBX/OBJ conversion may lose materials, rigging or animation, especially when exporting OBJ. This is not a lossless conversion or Unreal asset importer. Blender integration has not yet been tested in a live Blender installation.
+
+## Desktop interface (experimental)
+Run `python gui.py` with Python and Tkinter installed. The interface exposes inventory, backup, log analysis, engine discovery and cooking. Cooking requires explicit confirmation. Blender conversion remains command-line only. The GUI has not yet been tested on a Windows desktop.
