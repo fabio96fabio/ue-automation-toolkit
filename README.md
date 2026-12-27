@@ -48,3 +48,7 @@ Run `python gui.py` with Python and Tkinter installed. The interface exposes inv
 
 ## Windows preview builds
 Open the Actions tab and select a successful Windows preview build. Download its artifact, extract the entire folder, and run UEAutomationToolkit.exe. Python is bundled; Unreal Engine and Blender are separate installations. Preview builds are unsigned and not yet validated on a real Windows desktop. See CONTRIBUTING.md for reporting issues.
+
+## Verify a backup
+
+Run `python ue_toolkit.py verify-backup PATH_TO_ZIP` to check archive CRC integrity without extracting files. A valid archive returns exit code 0; corrupt or unreadable archives return a nonzero exit code. This does not guarantee that all project files were backed up or that a restored project will open in Unreal Engine.
