@@ -38,6 +38,14 @@ def backup(root, output):
     return len(files)
 
 
+def verify_backup(path):
+    """Check archive integrity without extracting or modifying files."""
+    with zipfile.ZipFile(path, 'r') as archive:
+        bad = archive.testzip()
+        return {'valid': bad is None, 'files': len(archive.infolist()),
+                'first_corrupt_file': bad}
+
+
 def main():
     parser = argparse.ArgumentParser(description='Unreal Engine project utilities')
     sub = parser.add_subparsers(dest='command', required=True)
@@ -47,9 +55,14 @@ def main():
         if name == 'backup':
             cmd.add_argument('output', type=Path)
     sub.add_parser('analyze').add_argument('log', type=Path)
+    sub.add_parser('verify-backup').add_argument('archive', type=Path)
     args = parser.parse_args()
     if args.command == 'analyze':
         result = analyze(args.log)
+    elif args.command == 'verify-backup':
+        result = verify_backup(args.archive)
+        print(json.dumps(result, indent=2))
+        return 0 if result['valid'] else 1
     else:
         root = args.project.resolve()
         if not list(root.glob('*.uproject')):
@@ -59,4 +72,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
