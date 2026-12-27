@@ -17,7 +17,7 @@ Inventory lists asset paths and sizes. Backup archives Content, Config, Source, 
 Run `python -m unittest discover -s tests`.
 
 ## Status
-Early prototype. Not yet tested against a live Unreal Engine project on Windows. Asset conversion is not implemented. Cooking is experimental. Contributions and reproducible bug reports are welcome. Never submit proprietary assets or confidential logs.
+Early prototype. Not yet tested against a live Unreal Engine project on Windows. Basic mesh conversion is experimental. Cooking is experimental. Contributions and reproducible bug reports are welcome. Never submit proprietary assets or confidential logs.
 
 ## Experimental cooking (Windows host, UE5)
 
@@ -28,3 +28,14 @@ This previews the command without running it. Add `--execute` to start cooking. 
 
 ## Continuous integration
 GitHub Actions runs unit tests on Windows and Ubuntu with Python 3.10 and 3.12. These tests do not install or run Unreal Engine.
+
+## Engine discovery (Windows)
+Run `python discover.py` or pass custom installation directories as arguments. Discovery checks for the editor executable; it does not inspect registry or launcher manifests.
+
+## Experimental Blender 4.x conversion
+Run from a terminal with Blender installed:
+
+```powershell
+blender --background --factory-startup --python-exit-code 1 --python blender_convert.py -- input.fbx output.obj
+```
+Use a new output path and a separate Blender process. FBX/OBJ conversion may lose materials, rigging or animation, especially when exporting OBJ. This is not a lossless conversion or Unreal asset importer. Blender integration has not yet been tested in a live Blender installation.
