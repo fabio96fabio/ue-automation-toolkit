@@ -17,4 +17,14 @@ Inventory lists asset paths and sizes. Backup archives Content, Config, Source, 
 Run `python -m unittest discover -s tests`.
 
 ## Status
-Early prototype. Not yet tested against a live Unreal Engine project on Windows. Asset conversion and cooking are not implemented. Contributions and reproducible bug reports are welcome. Never submit proprietary assets or confidential logs.
+Early prototype. Not yet tested against a live Unreal Engine project on Windows. Asset conversion is not implemented. Cooking is experimental. Contributions and reproducible bug reports are welcome. Never submit proprietary assets or confidential logs.
+
+## Experimental cooking (Windows host, UE5)
+
+```powershell
+python cook.py "C:\Program Files\Epic Games\UE_5.2" "C:\Projects\MyGame\MyGame.uproject"
+```
+This previews the command without running it. Add `--execute` to start cooking. Cooking writes generated project data; use a backed-up project. The target platform defaults to Windows. This is not a packaging tool. Actual engine compatibility is not yet verified.
+
+## Continuous integration
+GitHub Actions runs unit tests on Windows and Ubuntu with Python 3.10 and 3.12. These tests do not install or run Unreal Engine.
