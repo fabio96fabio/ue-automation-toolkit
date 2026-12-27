@@ -23,3 +23,23 @@ class ToolkitTests(unittest.TestCase):
             log = Path(tmp)/'game.log'
             log.write_text('Log: OK\nLog: Warning: test\nLog: Error: failure')
             self.assertEqual([x['line'] for x in analyze(log)], [2,3])
+
+    def test_backup_failure_removes_partial_archive(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'Game.uproject').write_text('{}')
+            out = root / 'backup.zip'
+            with patch('zipfile.ZipFile.write', side_effect=OSError('disk error')):
+                with self.assertRaises(OSError):
+                    backup(root, out)
+            self.assertFalse(out.exists())
+
+    def test_existing_backup_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / 'backup.zip'
+            out.write_bytes(b'original')
+            with self.assertRaises(FileExistsError):
+                backup(root, out)
+            self.assertEqual(out.read_bytes(), b'original')
