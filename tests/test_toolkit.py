@@ -1,0 +1,25 @@
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from ue_toolkit import inventory, analyze, backup
+
+class ToolkitTests(unittest.TestCase):
+    def test_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'Content').mkdir()
+            (root / 'Game.uproject').write_text('{}')
+            (root / 'Content/A.uasset').write_bytes(b'asset')
+            self.assertEqual(inventory(root), [{'path':'Content/A.uasset','bytes':5}])
+            out = root / 'backup.zip'
+            self.assertEqual(backup(root, out), 2)
+            with zipfile.ZipFile(out) as z:
+                self.assertEqual(z.read('Content/A.uasset'), b'asset')
+            with self.assertRaises(FileExistsError):
+                backup(root, out)
+    def test_log(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp)/'game.log'
+            log.write_text('Log: OK\nLog: Warning: test\nLog: Error: failure')
+            self.assertEqual([x['line'] for x in analyze(log)], [2,3])
