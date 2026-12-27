@@ -69,6 +69,11 @@ def main():
         if target:
             launch("ue_toolkit.py", "backup", project, target)
 
+    def verify_backup():
+        archive = filedialog.askopenfilename(title="Select backup archive", filetypes=[("ZIP archive", "*.zip")])
+        if archive:
+            launch("ue_toolkit.py", "verify-backup", archive)
+
     def analyze():
         log = filedialog.askopenfilename(filetypes=[("Log files", "*.log"), ("All files", "*")])
         if log:
@@ -101,7 +106,7 @@ def main():
         if target:
             launch(blender, "--background", "--factory-startup", "--python-exit-code", "1", "--python", str(ROOT / "blender_convert.py"), "--", source, target, external=True)
 
-    for label, action in [("Inventory", inventory), ("Backup", backup),
+    for label, action in [("Inventory", inventory), ("Backup", backup), ("Verify backup", verify_backup),
                           ("Analyze log", analyze), ("Find engines", lambda: launch("discover.py")),
                           ("Cook", cook), ("Textures", textures), ("Convert mesh", convert)]:
         button = ttk.Button(controls, text=label, command=action)
