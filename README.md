@@ -41,4 +41,10 @@ blender --background --factory-startup --python-exit-code 1 --python blender_con
 Use a new output path and a separate Blender process. FBX/OBJ conversion may lose materials, rigging or animation, especially when exporting OBJ. This is not a lossless conversion or Unreal asset importer. Blender integration has not yet been tested in a live Blender installation.
 
 ## Desktop interface (experimental)
-Run `python gui.py` with Python and Tkinter installed. The interface exposes inventory, backup, log analysis, engine discovery and cooking. Cooking requires explicit confirmation. Blender conversion remains command-line only. The GUI has not yet been tested on a Windows desktop.
+Run `python gui.py` with Python and Tkinter installed. The interface exposes inventory, backup, log analysis, engine discovery and cooking. Cooking requires explicit confirmation. Blender conversion and texture scanning are also available from the interface. The GUI has not yet been tested on a Windows desktop.
+
+## Texture inventory
+`python textures.py PATH` reports source texture sizes and exact SHA-256 duplicates. It does not modify, resize or convert textures, nor inspect cooked Unreal textures.
+
+## Windows preview builds
+Open the Actions tab and select a successful Windows preview build. Download its artifact, extract the entire folder, and run UEAutomationToolkit.exe. Python is bundled; Unreal Engine and Blender are separate installations. Preview builds are unsigned and not yet validated on a real Windows desktop. See CONTRIBUTING.md for reporting issues.
