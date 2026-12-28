@@ -2,14 +2,16 @@ name: OpenSSF Criticality Score
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/criticality.yml'
+    branches: [main]
   schedule:
     - cron: '0 9 * * 1'
 permissions:
   contents: read
   issues: read
   pull-requests: read
+concurrency:
+  group: criticality-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   measure:
     runs-on: ubuntu-latest
